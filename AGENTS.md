@@ -7,6 +7,7 @@ This repo is Steve's retirement-planning web apps, live at https://autodax.githu
 ## Ground rules
 
 - **Public repo.** Never put personal details in it: no addresses, account numbers, balances, salary, tokens. Test data in `tests/` is made up. Keep it that way. Personal figures belong only in saved entries on Steve's devices.
+- HTML/CSS/JS only, no frameworks, no npm packages (including Express), use Node's built-in http module if a preview server is needed. 
 - Steve doesn't want to read code. Explain every change in plain language: what he'll see and do. No code in replies. For simple choice questions, Steve prefers buttons (multiple-choice dialogs) over plain-text questions; open-ended ones can be plain text.
 - He uses an iPhone (Safari and home-screen web apps) and a Mac. Both must work. The iPhone-only tweaks (115% scale, locked viewport `minimum-scale=1`, no sideways panning) must not change the Mac layout.
 - When a choice is visual (icons, layouts, colors), show a few options side by side before committing to one.
@@ -23,7 +24,7 @@ This repo is Steve's retirement-planning web apps, live at https://autodax.githu
   - `roth2026.html`, `roth2027.html`, `roth2028.html`: Roth Conversion Planner (same tax engine as the Wizard).
   - `tax2026.html`, `tax2027.html`, `tax2028.html`: Federal Tax Estimator, single filer.
   - `spend2026.html`, `spend2027.html`, `spend2028.html`: "What to Withdraw This Year" calculator.
-  - `index.html`, `wizard.html`, `roth.html`, `spend.html`: forward to the 2026 versions (`tax2026.html`, `wizard2026.html`, `roth2026.html`, `spend2026.html`).
+  - `index.html`, `wizard.html`, `roth.html`, `spend.html`: forward to the 2026 versions (`index.html` and `wizard.html` → `wizard2026.html`, `roth.html` → `roth2026.html`, `spend.html` → `spend2026.html`).
 - The Wizard (`yr` = the current year) plans the *next* year: Roth contributions, extra withholding, the Roth conversion, spending. Its plan page links to the other tools with entries packed after `#` using full `https://autodax.github.io/money/...` URLs. The "next year's tax" link goes to `tax${min(next year, 2028)}.html` (raise `2028` when `*2029` exists).
 - Entries are saved in `localStorage` (`rpwState`) and in the link (`#z=...`). Carrying a plan to the next year's Wizard clears the year-specific entries listed in the carry-forward code.
 - The Wizard and the Roth planner must reach the same conversion for the same strategy (`tests/compare.js`).
