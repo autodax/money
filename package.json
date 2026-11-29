@@ -1,0 +1,13 @@
+{
+  "name": "money",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retirement-planning and federal tax web tools",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -c server.js",
+    "lint": "node -c server.js"
+  }
+}
