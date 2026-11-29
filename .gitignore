@@ -4,8 +4,6 @@ Screenshot*.png
 Screen Shot*.png
 IMG_*
 .DS_Store
-server.js
-package.json
 package-lock.json
 bun.lock
 node_modules/
