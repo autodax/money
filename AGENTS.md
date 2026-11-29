@@ -1,62 +1,47 @@
 # Start here (for any AI assistant)
 
-This repo is Steve's retirement-planning web apps, live at https://autodax.github.io/money/ (GitHub Pages, public).
-Read this file, then `notes/retirement.md` (what each part does and the decisions Steve has made).
-This is the single source of the working rules; `CLAUDE.md` just points here for Claude.
+This file (`AGENTS.md`) is the single AI source of truth for all project rules, context, decisions, and status; `CLAUDE.md` just points here. Read this file first, and keep it current.
+
+This repo is Steve's retirement-planning web apps, live at https://autodax.github.io/money/ (GitHub Pages, public; moved here from `autodax.github.io` on Nov 23, 2026). They run entirely in the browser; nothing is sent anywhere. Saved entries live in browser storage for `autodax.github.io` (the iPhone home-screen app has its own separate storage).
 
 ## Ground rules
 
-- **Public repo.** Never put personal details in it: no addresses, account numbers, balances, salary, tokens.
-  Test data in `tests/` is made up. Keep it that way.
-- Steve doesn't want to read code. Explain every change in plain language: what he'll see and do. No code in replies.
-  For simple choice questions, Steve prefers buttons (multiple-choice dialogs) over plain-text questions; open-ended ones can be plain text.
-- He uses an iPhone (Safari and home-screen web apps) and a Mac. Both must work. The iPhone-only tweaks
-  (115% scale, locked viewport) must not change the Mac layout.
+- **Public repo.** Never put personal details in it: no addresses, account numbers, balances, salary, tokens. Test data in `tests/` is made up. Keep it that way. Personal figures belong only in saved entries on Steve's devices.
+- Steve doesn't want to read code. Explain every change in plain language: what he'll see and do. No code in replies. For simple choice questions, Steve prefers buttons (multiple-choice dialogs) over plain-text questions; open-ended ones can be plain text.
+- He uses an iPhone (Safari and home-screen web apps) and a Mac. Both must work. The iPhone-only tweaks (115% scale, locked viewport `minimum-scale=1`, no sideways panning) must not change the Mac layout.
 - When a choice is visual (icons, layouts, colors), show a few options side by side before committing to one.
 - Do the work, test it, push it, then say briefly what changed. Tell him what to do to see it:
   Mac: "reload the page". iPhone: "swipe the app away and reopen it".
 - **Wizard update icon:** Every Wizard has a solid theme-matched icon right after the year pill (`WIZ_ICON` in `wizardYYYY.html`). Whenever you push an update to the Wizard, advance `WIZ_ICON` to the next icon in the cycle (`hat` → `wand` → `orb` → `book` → `owl` → `celestial` → `potion` → `staff` → `hat`, i.e., Wizard Hat, Magic Wand, Crystal Ball, Spellbook, Owl, Moon & Star, Potion Flask, Wizard Staff) across all updated Wizard files, and tell Steve which icon was just pushed so he can tell at a glance that the new version loaded.
-- Before pushing: `git fetch` and rebase onto `origin/main` (other assistants push here too). Commit messages in plain
-  language, describing what changed for him.
-- Update `notes/retirement.md` and, if the rules or tests change, this file and `tests/`, in the same commit whenever behavior, a decision or a quirk changes. Record only
-  decisions Steve actually stated as decisions. Remove anything that is no longer true.
+- Before pushing: `git fetch` and rebase onto `origin/main` (other assistants push here too). Commit messages in plain language, describing what changed for him.
+- Update this `AGENTS.md` and, if the rules or tests change, `tests/`, in the same commit whenever behavior, a decision, or a quirk changes. Record only decisions Steve actually stated as decisions. Remove anything that is no longer true.
 
 ## How the pieces fit
 
-- There is one file per tool per tax year: `wizardYYYY.html`, `rothYYYY.html`, `taxYYYY.html`, `spendYYYY.html`
-  (2026, 2027, 2028). No build step, no shared code files: **each file is self-contained, and the tax engine is
-  copied into the Wizard, the Roth planner and the tax estimator.** A change to tax logic or tax figures has to be made
-  in every copy and in every year it applies to, then tested so they still agree.
-- The Wizard (`yr` = the current year) plans the *next* year: Roth contributions, extra withholding, the Roth
-  conversion, spending. Its plan page links to the other tools with the entries packed into the link after the `#`.
-  The links use the full `https://autodax.github.io/money/...` address.
-- Entries are saved in the browser (`rpwState`) and in the link (`#z=...`). Carrying a plan to the next year's
-  Wizard clears the year-specific entries listed in the carry-forward code.
-- The Wizard and the Roth planner must reach the same conversion for the same strategy. `tests/compare.js` checks this.
-- `index.html`, `wizard.html`, `roth.html`, and `spend.html` just forward to the 2026 versions (`tax2026.html`, `wizard2026.html`, `roth2026.html`, `spend2026.html`).
-- Dates: the yearly check-in is Dec 15. Nine-month pay (19.5 pay periods) is built in. The last work year is 2028
-  (paychecks end in late May 2028). 2028 tax figures are **placeholders** until the real ones are published.
+- There is one file per tool per tax year (`2026`, `2027`, `2028`), each with a "how this file is organized" comment near the top of its script. No build step, no shared code files: **each file is self-contained, and the tax engine is copied into the Wizard, the Roth planner, and the tax estimator.** A change to tax logic or tax figures has to be made in every copy and in every year it applies to, then tested so they still agree.
+  - `wizard2026.html`, `wizard2027.html`, `wizard2028.html`: Retirement Planning Wizard (strings accounts, Social Security and wages, taxes, Roth conversions, spending, and "Actions in brief" with calendar events; carries a plan forward to the next year's file).
+  - `roth2026.html`, `roth2027.html`, `roth2028.html`: Roth Conversion Planner (same tax engine as the Wizard).
+  - `tax2026.html`, `tax2027.html`, `tax2028.html`: Federal Tax Estimator, single filer.
+  - `spend2026.html`, `spend2027.html`, `spend2028.html`: "What to Withdraw This Year" calculator.
+  - `index.html`, `wizard.html`, `roth.html`, `spend.html`: forward to the 2026 versions (`tax2026.html`, `wizard2026.html`, `roth2026.html`, `spend2026.html`).
+- The Wizard (`yr` = the current year) plans the *next* year: Roth contributions, extra withholding, the Roth conversion, spending. Its plan page links to the other tools with entries packed after `#` using full `https://autodax.github.io/money/...` URLs. The "next year's tax" link goes to `tax${min(next year, 2028)}.html` (raise `2028` when `*2029` exists).
+- Entries are saved in `localStorage` (`rpwState`) and in the link (`#z=...`). Carrying a plan to the next year's Wizard clears the year-specific entries listed in the carry-forward code.
+- The Wizard and the Roth planner must reach the same conversion for the same strategy (`tests/compare.js`).
+- Dates: yearly check-in is Dec 15. Nine-month academic pay (19.5 pay periods: biweekly checks during the academic year, small prorated start/end checks) is built in. Last work year is 2028 (paychecks end Fri May 26, 2028).
 
 ## When something must be updated
 
-- **New tax figures** (IRS brackets, standard deduction and so on in October-November; Social Security wage base
-  in October; Medicare premiums and IRMAA tiers about mid-November): edit the TAX FIGURES block in each file for
-  that year (search for "TAX FIGURES"), keep them identical across Wizard, planner and estimator, and remove the yellow
-  placeholder notice on 2028 files once real figures are in.
-- **A new tax year:** copy the newest year's files to the new year, change the year in each, and follow the notes.
-- Details and past decisions are in `notes/retirement.md`.
+- **New tax figures** (IRS brackets, standard deduction, etc. in Oct–Nov; Social Security wage base in Oct; Medicare premiums and IRMAA tiers about mid-Nov): edit the `TAX FIGURES` block in each file for that year, keep them identical across Wizard, planner, and estimator, and remove the yellow placeholder notice on 2028 files once real figures are in.
+- **A new tax year:** copy the newest year's files to the new year, change the year in each, and raise the `min(next year, 2028)` cap in the Wizard.
 
 ## Testing (needs Node and Playwright; run from the repo root)
 
 - `node tests/errors.js`: opens every page and lists script errors.
-- `node tests/compare.js wizard2027.html` (also 2026, 2028): runs 32 strategy cases and checks the rules hold, the cash
-  flow balances, the plan text renders, and the Roth planner agrees with the Wizard. Takes several minutes.
-  Expect 0 failing, except one known knife-edge case on 2028 (see the notes).
-- `node tests/compare-level.js wizard2027.html`: the "level" strategy at several ceilings.
-- `node tests/plan-text.js qtr wizard2027.html "&skg=40000"`: prints the plan text for a made-up last-year case.
+- `node tests/compare.js wizard2027.html` (also `2026`, `2028`): runs 32 strategy cases and checks rules, cash flow balance, plan text, and Wizard-vs-Roth planner agreement. Expect 0 failing, except one known knife-edge case on 2028 (`level rtgt=40000&tbrk=24` with chosen spending: Wizard's repeat-until-stable sizing can land one `$500` step—`49,500` vs `50,000`—below the planner).
+- `node tests/compare-level.js wizard2027.html`: "level" strategy at several ceilings.
+- `node tests/plan-text.js qtr wizard2027.html "&skg=40000"`: prints plan text for a made-up last-year case.
 - `node tests/leave-payout.js`: checks the leave-payout box shows only in the last work year.
-- Check layout at phone width (402 x 874) and desktop width. WebKit/real iPhone Safari can't be tested in a sandbox.
-  Steve checks on his phone.
+- Check layout at phone width (`402 × 874`) and desktop width. Real iPhone Safari can't be tested in a sandbox; Steve checks on his phone.
 
 ## Wording of text Steve reads in the apps
 
@@ -67,3 +52,15 @@ This is the single source of the working rules; `CLAUDE.md` just points here for
 - Bold for status labels. Page font is Literata.
 - Say "Oracle HR" for extra paycheck withholding at USF (not a W-4).
 - Money-math wording should state what is and isn't included, and avoid jargon he hasn't used.
+
+## Status, decisions, and design details
+
+- **Yearly check-in date:** Dec 15 (`lastNov()` in Wizard), chosen by Steve. Fidelity only requires Roth conversions by Dec 31.
+- **Paying next year's tax (Wizard, Step 3):** Setting `tpm`: quarterly estimated payments (default), extra paycheck withholding, or both (`wper` per full paycheck for "both"). Applies to next year's tax only. Extra withholding `E` lowers take-home pay so monthly transfers rise (`fund(E)` in `compute()`). Plan adds a Dec 15 reminder in the following year to adjust or reset Oracle HR to `$0`; withholding-only mode also shows the safe-harbor minimum.
+- **Withholding on nine-month pay:** Payroll projects each check across 26 periods, over-withholding by ~$3,000 on $138k over ~19.5 periods. Wizard uses `payrollWH`; tax estimators have "Paychecks in the year" (`npay`, blank = 26).
+- **2028 placeholder files (built Nov 20, 2026):** 2027 figures bumped ~2.5% (Medicare 3.5%), marked with a yellow notice until official figures arrive in Oct–Nov 2027. In 2027 Wizard for 2028 (<12 pay periods = spring-only year): paychecks Jan through late May, small monthly transfer Jan–May and full transfer from June, no mid-Aug check.
+- **Health insurance before Medicare (Step 2):** `him` monthly premium in today's dollars (default `$813.46`), `hisy` (`2028`), `hism` (`August`) — paid from start month through Oct of the year Steve turns 65 (Medicare starts Nov), included in `runYears` across Wizards and Roth planners and carried forward.
+- **Print / Save PDF:** All three Wizards have `@media print` light-theme styles and a **Print / Save PDF** button under **Keep a record** on Step 5.
+- **Leave payout (Step 2, last work year only):** `skg` gross, `skd` pre-tax deductions (blank = 3% retirement-plan), `skw` federal tax withheld (blank = 22% of `skg - skd`); typing `0` overrides. Social Security/Medicare (`R.sk.f`) taken from full payout; net cash enters checking via `xMonths`.
+- **Medicare figures:** 2027 Part B (`$209.40`) and IRMAA tiers (`$112k / $141k / $177k / $212k / $500k`) are official CMS figures (Nov 17, 2026) in all 2027 files (2026 Wizard uses them for next year's 2027 line only).
+- **"Even out" conversion sizing:** Without a chosen spending amount, sizes conversion at safe spending ("This plan" in the long-range check table), matching across Wizard and Roth planner.
