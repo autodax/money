@@ -1,3 +1,7 @@
+> **Session Startup:** Before making any changes, always check for a PLAN.md file in the project root. If it exists and has uncompleted items, read it and follow it as your instructions. If it is empty or marked completed, ignore it and ask what to work on next.
+>
+> **Keeping PLAN.md updated:** Whenever we plan a new change, feature, or fix, write the intended changes and their full specs into `PLAN.md` (setting **Status** to `In Progress` with unchecked `[ ]` items) before or as work begins so I can pick up seamlessly in a new chat or AI. Update specs as decisions change, check off `[x]` items as they finish, and mark `PLAN.md` **Completed** once all items are done.
+
 # Start here (for any AI assistant)
 
 This file (`AGENTS.md`) is the single AI source of truth for all project rules, context, decisions, and status; `CLAUDE.md` just points here. Read this file first, and keep it current.
